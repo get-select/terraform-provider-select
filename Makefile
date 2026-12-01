@@ -140,7 +140,7 @@ test-bigquery:
 # account with a real CUR delivery and are kept out of `make test`.
 #
 # Required environment:
-#   TF_VAR_select_api_key      an API key with aws_accounts:read and :write
+#   TF_VAR_select_api_key      an API key with connections:read and :write
 #   TF_VAR_select_organization_id
 #   TF_VAR_aws_account_id, TF_VAR_aws_s3_bucket, TF_VAR_aws_s3_prefix,
 #   TF_VAR_aws_region, TF_VAR_aws_role_arn

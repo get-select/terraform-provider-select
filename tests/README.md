@@ -184,7 +184,7 @@ Two things keep runs from tripping over each other:
 ### `Error: Unauthorized`
 Verify your environment variables. Each suite needs an API key with the read
 and write scopes for the resource in question — `snowflake_accounts:*`,
-`databricks_connections:*`, `bigquery_connections:*`, `aws_accounts:*`,
+`databricks_connections:*`, `bigquery_connections:*`, `connections:*` (for AWS),
 `budgets:*`, `teams:*`. The role suite also makes a usage group, so it needs
 the usage group scopes, and it needs `users:*` and `default_roles:*` (assumed
 names: the API spec does not name its scopes). The SSO group suite needs
