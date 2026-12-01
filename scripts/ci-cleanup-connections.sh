@@ -66,6 +66,7 @@ COLLECTIONS=(
   databricks-connections
   bigquery-connections
   aws-accounts
+  azure-accounts
   budgets
   # Deleting a set also deletes the groups nested under it, so no separate
   # sweep of usage-group-sets/{id}/usage-groups is needed.

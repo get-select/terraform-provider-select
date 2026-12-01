@@ -38,6 +38,7 @@ This ensures the provider stays in sync with SELECT's API automatically.
 | `select_databricks_connection` | v2 |
 | `select_bigquery_connection` | v2 |
 | `select_aws_connection` | v2 |
+| `select_azure_connection` | v2 |
 | `select_team` | v2 |
 | `select_team_member` | v2 |
 | `select_team_role` | v2 |
@@ -51,10 +52,11 @@ This ensures the provider stays in sync with SELECT's API automatically.
 | --- | --- |
 | `select_team` | v2 |
 | `select_users` | v2 |
+| `select_azure_federation_setup` | v2 |
 
-To manage users and roles, see the user admin guide (`docs/guides/user-admin.md`). Its example is `examples/guides/user_admin/main.tf`.
+To manage users and roles, see the user admin guide (`docs/guides/user-admin.md`). Its example is `examples/guides/user_admin/main.tf`. To connect an Azure cost export, including the Entra app and its federated credential, see `docs/guides/azure-connection.md`, whose example is `examples/guides/azure_connection/main.tf`.
 
-Each v2 resource needs an API key carrying that resource's own scopes: `snowflake_accounts:read` and `snowflake_accounts:write` for Snowflake accounts, `databricks_connections:read` and `databricks_connections:write` for Databricks connections, `bigquery_connections:read` and `bigquery_connections:write` for BigQuery connections, `aws_accounts:read` and `aws_accounts:write` for AWS connections.
+Each v2 resource needs an API key carrying that resource's own scopes: `snowflake_accounts:read` and `snowflake_accounts:write` for Snowflake accounts, `databricks_connections:read` and `databricks_connections:write` for Databricks connections, `bigquery_connections:read` and `bigquery_connections:write` for BigQuery connections, `aws_accounts:read` and `aws_accounts:write` for AWS connections, `connections:read` and `connections:write` for Azure connections.
 
 ## Development Requirements
 
@@ -164,6 +166,8 @@ terraform-provider-select/
 │   ├── bigquery_connection_api.go        # Its request payloads and conversions
 │   ├── aws_connection_resource.go        # AWS connection resource (v2 API)
 │   ├── aws_connection_api.go             # Its request payloads and conversions
+│   ├── azure_connection_resource.go      # Azure connection resource (v2 API)
+│   ├── azure_connection_api.go           # Its request payloads and conversions
 │   └── provider/               # Generated code (git-ignored)
 ├── tools/specpatch/            # Post-processor for the generated v2 code spec
 ├── tests/                      # Provider tests
@@ -213,11 +217,14 @@ make test-bigquery
 
 # AWS connection tests, which manage a real connection
 make test-aws
+
+# Azure connection tests, which manage a real connection
+make test-azure
 ```
 
 **Note**: The Terraform tests require valid SELECT API credentials and will create/modify real resources.
 
-`make test-snowflake`, `make test-databricks`, `make test-bigquery` and `make test-aws` are separate from `make test` because adding a connection makes SELECT validate the configuration against Snowflake, Databricks, BigQuery or AWS for real: they need credentials that work, and the `TF_VAR_snowflake_*` / `TF_VAR_databricks_*` / `TF_VAR_bigquery_*` / `TF_VAR_aws_*` variables listed above each target in the `Makefile`.
+`make test-snowflake`, `make test-databricks`, `make test-bigquery`, `make test-aws` and `make test-azure` are separate from `make test` because adding a connection makes SELECT validate the configuration against Snowflake, Databricks, BigQuery, AWS or Azure for real: they need credentials that work, and the `TF_VAR_snowflake_*` / `TF_VAR_databricks_*` / `TF_VAR_bigquery_*` / `TF_VAR_aws_*` / `TF_VAR_azure_*` variables listed above each target in the `Makefile`.
 
 ## Documentation Generation
 

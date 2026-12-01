@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 
-.PHONY: codegen build install clean reset test test-go test-all test-usage-group test-snowflake test-databricks test-bigquery test-aws test-connections test-budget test-team test-role test-sso-group test-monitor test-sweep test-validate test-clean setup-dev-overrides docs remote-ci-test-suite
+.PHONY: codegen build install clean reset test test-go test-all test-usage-group test-snowflake test-databricks test-bigquery test-aws test-azure test-connections test-budget test-team test-role test-sso-group test-monitor test-sweep test-validate test-clean setup-dev-overrides docs remote-ci-test-suite
 # The provider is generated from the v2 API's OpenAPI document. specpatch fills
 # in what tfplugingen-openapi cannot produce — dropped descriptions, sensitive
 # attributes, plan modifiers. See tools/specpatch.
@@ -148,11 +148,25 @@ test-aws:
 	@echo "Running AWS connection tests against a real AWS account..."
 	cd tests && TF_CLI_CONFIG_FILE=../.terraformrc terraform test -filter=aws_connection.tftest.hcl
 
-# The four connection suites in one target. Each manages a real connection, so
-# this needs every credential the individual targets do.
-test-connections: test-snowflake test-databricks test-bigquery test-aws
+# Azure connection tests, which manage a real connection: creating one makes
+# SELECT sign in to the tenant by federation and read a FOCUS cost export, so
+# these need an app registration that trusts SELECT and a real export, and are
+# kept out of `make test`.
+#
+# Required environment:
+#   TF_VAR_select_api_key      an API key with connections:read and :write
+#   TF_VAR_select_organization_id
+#   TF_VAR_azure_tenant_id, TF_VAR_azure_client_id, TF_VAR_azure_storage_account,
+#   TF_VAR_azure_container, TF_VAR_azure_path_prefix
+test-azure:
+	@echo "Running Azure connection tests against a real Azure cost export..."
+	cd tests && TF_CLI_CONFIG_FILE=../.terraformrc terraform test -filter=azure_connection.tftest.hcl
 
-# Budget tests. Unlike the four connection suites, creating a budget makes no
+# The five connection suites in one target. Each manages a real connection, so
+# this needs every credential the individual targets do.
+test-connections: test-snowflake test-databricks test-bigquery test-aws test-azure
+
+# Budget tests. Unlike the five connection suites, creating a budget makes no
 # call to an external system — SELECT stores the definition directly — so this
 # needs nothing beyond the same API key and organization every other test
 # already uses.
@@ -266,8 +280,9 @@ test-clean:
 	find tests/ -name ".terraform.lock.hcl" -delete
 	@echo "Test cleanup complete!"
 
-# Convenience alias. Excludes test-snowflake, test-databricks, test-bigquery and
-# test-aws, which need real credentials for the system being connected.
+# Convenience alias. Excludes test-snowflake, test-databricks, test-bigquery,
+# test-aws and test-azure, which need real credentials for the system being
+# connected.
 test: test-go test-all
 
 docs:
@@ -317,7 +332,8 @@ help:
 	@echo "  test-databricks  - Run Databricks connection tests (needs real Databricks credentials)"
 	@echo "  test-bigquery    - Run BigQuery connection tests (needs a real GCP project and service account)"
 	@echo "  test-aws         - Run AWS connection tests (needs a real AWS account and CUR bucket)"
-	@echo "  test-connections - Run all four connection test suites"
+	@echo "  test-azure       - Run Azure connection tests (needs a real Azure cost export and app registration)"
+	@echo "  test-connections - Run all five connection test suites"
 	@echo "  test-budget      - Run budget tests (needs only an API key; no external system involved)"
 	@echo "  test-team        - Run team tests (needs only an API key; no external system involved)"
 	@echo "  test-role        - Run role grant tests (needs only an API key; no external system involved)"

@@ -360,6 +360,39 @@ resources:
       create_time:
         use_state_for_unknown: true
 
+  azure_connection:
+    description: >-
+      A connection to one Azure cost export: the storage account and container
+      a FOCUS cost export writes to, and the Microsoft Entra app registration
+      SELECT signs in as to read it. SELECT signs in by federation, so there is
+      no secret to store; read the values the app's federated credential needs
+      from the `select_azure_federation_setup` data source.
+
+    description_sources:
+      - AzureAccountCreate
+      - AzureAccount
+
+    attributes:
+      # Nothing here is marked requires_replace. AzureAccountCreate and
+      # AzureAccountUpdate cover the same fields, and the API moves every one
+      # in place, checking the new location against Azure before it saves.
+      #
+      # export_scope_id is left as the generator makes it: computed, and unknown
+      # on update. SELECT reads it from the export's manifest, so pointing the
+      # connection at another export can change it.
+
+      # SELECT assigns each of these once, when the connection is added, and never
+      # changes it afterwards. Holding them from state keeps them out of the
+      # "known after apply" list on every unrelated update.
+      id:
+        use_state_for_unknown: true
+      connection_id:
+        use_state_for_unknown: true
+      added_by_email:
+        use_state_for_unknown: true
+      create_time:
+        use_state_for_unknown: true
+
   usage_group_set:
     description: >-
       A named collection of usage groups, which together attribute an

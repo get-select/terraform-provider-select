@@ -1,0 +1,33 @@
+---
+page_title: "Connect an Azure cost export"
+description: |-
+  Create the Entra app SELECT signs in as, its federated credential and read access, and the SELECT connection, in one configuration.
+---
+
+<!-- /docs/ is auto generated from the provider schema, and the templates in /templates do not edit files in /docs directly. -->
+
+# Connect an Azure cost export
+
+This guide connects an Azure FOCUS cost export to SELECT with one Terraform configuration. It uses the `azuread` and `azurerm` providers for the Azure side and ends with a full example.
+
+## Before you start
+
+You need a FOCUS cost export in Parquet that has run at least once, writing to a storage account container. Create it in Cost Management in the Azure portal, under **Exports**. SELECT reads the billing scope from the export itself, so there is nothing to configure for it here.
+
+## How SELECT signs in
+
+SELECT signs in to Azure as an app registration you own. A federated credential on the app trusts SELECT's identity, so there is no client secret to create, store or rotate. The [`select_azure_federation_setup`](https://registry.terraform.io/providers/get-select/select/latest/docs/data-sources/azure_federation_setup) data source returns the issuer, subject and audience the credential needs.
+
+The app needs one role: **Storage Blob Data Reader** on the export's container.
+
+## What the example creates
+
+1. An app registration and its service principal.
+2. A federated credential on the app, from `select_azure_federation_setup`.
+3. A Storage Blob Data Reader role assignment on the container.
+4. A wait of a few minutes, because Azure can take that long to apply a new role assignment, and creating the connection checks access straight away.
+5. The [`select_azure_connection`](https://registry.terraform.io/providers/get-select/select/latest/docs/resources/azure_connection) itself.
+
+If the create fails a check, the error names the check and what to change. A container access failure right after the role assignment usually means the role hasn't taken effect yet; apply again.
+
+{{ tffile "examples/guides/azure_connection/main.tf" }}
