@@ -40,6 +40,7 @@ var roleGrantScopeTypes = []string{
 	"databricks_connection",
 	"bigquery_connection",
 	"aws_account",
+	"azure_account",
 	"tableau_site",
 	"usage_group",
 }
@@ -68,7 +69,7 @@ func roleGrantScopeAttribute() schema.SingleNestedAttribute {
 				Description: "The kind of resource the grant applies to: `organization`, " +
 					"`snowflake_organization`, `snowflake_account`, `databricks_account`, " +
 					"`databricks_connection`, `bigquery_connection`, `aws_account`, " +
-					"`tableau_site` or `usage_group`.",
+					"`azure_account`, `tableau_site` or `usage_group`.",
 				Validators: []validator.String{
 					stringvalidator.OneOf(roleGrantScopeTypes...),
 				},
@@ -77,8 +78,8 @@ func roleGrantScopeAttribute() schema.SingleNestedAttribute {
 				Optional: true,
 				Description: "The resource's identifier: the Snowflake organization name, the " +
 					"Snowflake account UUID, the Databricks account id, or the id SELECT gave the " +
-					"Databricks connection, BigQuery connection, AWS account, Tableau site (its " +
-					"LUID) or usage group. Leave it unset for `organization`.",
+					"Databricks connection, BigQuery connection, AWS account, Azure account, " +
+					"Tableau site (its LUID) or usage group. Leave it unset for `organization`.",
 			},
 		},
 		Validators: []validator.Object{
@@ -200,6 +201,7 @@ var roleGrantEntityTypes = map[string]string{
 	"databricks_connection":  "databricks_connection",
 	"bigquery_connection":    "bigquery_connection",
 	"aws_account":            "aws_account",
+	"azure_account":          "azure_account",
 	"tableau_site":           "tableau_site",
 	"usage_group":            "usage_group",
 }

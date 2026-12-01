@@ -60,7 +60,7 @@ func grantResponse(t *testing.T, body string) roleGrantScopeFields {
 // Every scope type the API accepts must be accepted by the schema.
 func TestRoleGrantScopeTypesMatchTheAPIEnum(t *testing.T) {
 	want := "organization,snowflake_organization,snowflake_account,databricks_account," +
-		"databricks_connection,bigquery_connection,aws_account,tableau_site,usage_group"
+		"databricks_connection,bigquery_connection,aws_account,azure_account,tableau_site,usage_group"
 	if got := strings.Join(roleGrantScopeTypes, ","); got != want {
 		t.Errorf("roleGrantScopeTypes should mirror RoleGrantScopeType\n got: %s\nwant: %s", got, want)
 	}
@@ -170,6 +170,10 @@ func TestRoleGrantScopeFromResponseReadsTheEntity(t *testing.T) {
 		"aws account": {
 			body:     `{"id":"g-1","entity":{"type":"aws_account","id":"aws-1","display_name":"x"}}`,
 			wantType: "aws_account", wantId: "aws-1",
+		},
+		"azure account": {
+			body:     `{"id":"g-1","entity":{"type":"azure_account","id":"azure-1","display_name":"x"}}`,
+			wantType: "azure_account", wantId: "azure-1",
 		},
 		"tableau site": {
 			body:     `{"id":"g-1","entity":{"type":"tableau_site","id":"luid-1","display_name":"x"}}`,
