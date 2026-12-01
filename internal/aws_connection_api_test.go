@@ -255,8 +255,8 @@ func TestAwsPreconditionAndScopeDiagnostics(t *testing.T) {
 	}
 
 	forbidden := awsConnectionAPIDiagnostic("add the AWS connection",
-		newAPIError(403, `{"detail":"This caller lacks the aws_accounts:write scope.","code":"forbidden"}`))
-	if !strings.Contains(forbidden.Detail(), "aws_accounts:write") {
+		newAPIError(403, `{"detail":"This caller lacks the connections:write scope.","code":"forbidden"}`))
+	if !strings.Contains(forbidden.Detail(), "connections:read or connections:write") {
 		t.Errorf("a scope failure should name the scopes needed, got: %s", forbidden.Detail())
 	}
 }

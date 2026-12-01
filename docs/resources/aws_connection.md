@@ -7,7 +7,7 @@ A connection to one AWS account: the S3 location AWS delivers its Cost and Usage
 
 An AWS connection is how SELECT reads one AWS account's spend: the S3 bucket AWS delivers that account's Cost and Usage Report to, the path within it the report lands under, and how SELECT signs in to read those objects. To learn more, see the [SELECT documentation](https://select.dev/docs/getting-started).
 
-This resource is backed by SELECT's v2 API, where the underlying resource is called an AWS account and lives at `/v2/aws-accounts`. The `api_key` configured on the provider must carry the `aws_accounts:read` and `aws_accounts:write` scopes; without them every operation fails with an authorization error.
+This resource is backed by SELECT's v2 API, where the underlying resource is called an AWS account and lives at `/v2/aws-accounts`. The `api_key` configured on the provider must carry the `connections:read` and `connections:write` scopes; without them every operation fails with an authorization error.
 
 ## Example Usage
 

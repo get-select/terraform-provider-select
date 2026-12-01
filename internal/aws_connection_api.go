@@ -21,13 +21,15 @@ func awsConnectionEndpoint(id string) string {
 	return fmt.Sprintf("%s/%s", awsAccountsEndpoint, id)
 }
 
-// awsConnectionErrors words the failures every v2 resource can hit.
+// awsConnectionErrors words the failures every v2 resource can hit. The
+// scopes are the ones an API key can hold: the API also accepts the narrower
+// aws_accounts scopes, but a key can't be issued them yet.
 var awsConnectionErrors = v2ErrorFormat{
 	Noun:       "AWS Connection",
 	Subject:    "the connection",
 	Object:     "the AWS connection",
-	ReadScope:  "aws_accounts:read",
-	WriteScope: "aws_accounts:write",
+	ReadScope:  "connections:read",
+	WriteScope: "connections:write",
 }
 
 // The `field` values the API sends on a 409, which is the only status here that
