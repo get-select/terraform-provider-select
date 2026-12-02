@@ -323,6 +323,21 @@ func TestSsoGroupRolesValueRejectsAnUnknownScopeType(t *testing.T) {
 	}
 }
 
+// Read parses every grant the group holds, including ones granted from the
+// app, so a role on an Azure account must read back rather than fail the plan.
+func TestSsoGroupRolesValueReadsAnAzureAccountGrant(t *testing.T) {
+	grants := ssoGrants(t, `[{"id":"g-az","role":"viewer","entity":{"type":"azure_account","id":"az-1","display_name":"Azure"},"create_time":"x"}]`)
+
+	set, diags := ssoGroupRolesValue(context.Background(), nil, grants)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	got := ssoRolesOf(t, set)
+	if len(got) != 1 || !got[0].Scope.Equal(scopeObject(t, "azure_account", types.StringValue("az-1"))) {
+		t.Errorf("the Azure account grant should take the API's scope, got %v", got)
+	}
+}
+
 // Two elements that SELECT holds as one grant are rejected at plan time.
 func TestValidateSsoGroupConfig(t *testing.T) {
 	ctx := context.Background()

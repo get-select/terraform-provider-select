@@ -80,11 +80,11 @@ resource "select_team_role" "analysts_monitors" {
 
 Required:
 
-- `type` (String) The kind of resource the grant applies to: `organization`, `snowflake_organization`, `snowflake_account`, `databricks_account`, `databricks_connection`, `bigquery_connection`, `aws_account`, `tableau_site` or `usage_group`.
+- `type` (String) The kind of resource the grant applies to: `organization`, `snowflake_organization`, `snowflake_account`, `databricks_account`, `databricks_connection`, `bigquery_connection`, `aws_account`, `azure_account`, `tableau_site` or `usage_group`.
 
 Optional:
 
-- `id` (String) The resource's identifier: the Snowflake organization name, the Snowflake account UUID, the Databricks account id, or the id SELECT gave the Databricks connection, BigQuery connection, AWS account, Tableau site (its LUID) or usage group. Leave it unset for `organization`.
+- `id` (String) The resource's identifier: the Snowflake organization name, the Snowflake account UUID, the Databricks account id, or the id SELECT gave the Databricks connection, BigQuery connection, AWS account, Azure account, Tableau site (its LUID) or usage group. Leave it unset for `organization`.
 
 ## Import
 
