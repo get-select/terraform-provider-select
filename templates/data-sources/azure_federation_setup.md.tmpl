@@ -1,0 +1,18 @@
+<!-- /docs/ is auto generated from the provider schema, and the templates in /templates do not edit files in /docs directly. -->
+# {{ .Name }} (Data Source)
+
+{{ .Description | trimspace }}
+
+## About
+
+SELECT signs in to Azure as an app registration you own, through a federated credential on that app. The credential trusts SELECT's identity, so SELECT stores no secret. This data source returns the three values the credential needs: its issuer, its subject identifier and its audience. Read it before a [`select_azure_connection`](https://registry.terraform.io/providers/get-select/select/latest/docs/resources/azure_connection), because creating the connection signs in as the app straight away.
+
+The audience is the same for every app in your organization, so one credential per app is enough however many connections use it.
+
+The read fails when SELECT can't connect Azure accounts yet, rather than returning an empty value that would make a credential SELECT can never sign in with.
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+{{ .SchemaMarkdown | trimspace }}

@@ -180,6 +180,7 @@ func (p *selectProvider) DataSources(ctx context.Context) []func() datasource.Da
 		NewTeamDataSource,
 		NewUsersDataSource,
 		NewAlertIntegrationDataSource,
+		NewAzureFederationSetupDataSource,
 	}
 }
 
@@ -191,6 +192,7 @@ func (p *selectProvider) Resources(ctx context.Context) []func() resource.Resour
 		NewDatabricksConnectionResource,
 		NewBigQueryConnectionResource,
 		NewAwsConnectionResource,
+		NewAzureConnectionResource,
 		NewBudgetResource,
 		NewTeamResource,
 		NewTeamMemberResource,

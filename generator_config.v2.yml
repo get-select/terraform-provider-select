@@ -161,6 +161,33 @@ resources:
               Opaque strong ETag for this connection. Sent as `If-Match` on updates and
               deletes so a change made outside Terraform cannot be silently overwritten.
 
+  azure_connection:
+    create:
+      path: /azure-accounts
+      method: POST
+    read:
+      path: /azure-accounts/{azure_account_id}
+      method: GET
+    update:
+      path: /azure-accounts/{azure_account_id}
+      method: PATCH
+    delete:
+      path: /azure-accounts/{azure_account_id}
+      method: DELETE
+    schema:
+      attributes:
+        aliases:
+          azure_account_id: id
+        overrides:
+          id:
+            description: >-
+              The connection's identifier in SELECT, assigned when it is added. Use it
+              with `terraform import` to bring an existing connection under management.
+          etag:
+            description: >-
+              Opaque strong ETag for this connection. Sent as `If-Match` on updates and
+              deletes so a change made outside Terraform cannot be silently overwritten.
+
   budget:
     create:
       path: /budgets

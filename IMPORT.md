@@ -14,6 +14,7 @@ The SELECT Terraform provider supports importing existing resources that were cr
 - `select_databricks_connection` - Databricks Connections
 - `select_bigquery_connection` - BigQuery Connections
 - `select_aws_connection` - AWS Connections
+- `select_azure_connection` - Azure Connections
 - `select_budget` - Budgets
 - `select_team` - Teams
 - `select_team_member` - Team Members
@@ -140,6 +141,18 @@ Open the connection in the SELECT UI and take the last segment of the URL, or li
 curl -s https://api.select.dev/v2/aws-accounts \
   -H "Authorization: Bearer $SELECT_API_KEY" \
   -H "x-tenant-id: $SELECT_ORGANIZATION_ID" | jq '.items[] | {id, name, aws_account_id}'
+```
+
+### Azure Connection ID
+
+Like an AWS connection, an Azure connection's ID is assigned by SELECT when the connection is added, so there is nothing about your Azure setup that predicts it. Note that the API calls this resource an Azure account.
+
+Open the connection in the SELECT UI and take the last segment of the URL, or list them with the API:
+
+```bash
+curl -s https://api.select.dev/v2/azure-accounts \
+  -H "Authorization: Bearer $SELECT_API_KEY" \
+  -H "x-tenant-id: $SELECT_ORGANIZATION_ID" | jq '.items[] | {id, name, storage_account, container, path_prefix}'
 ```
 
 ### Budget ID
@@ -347,6 +360,20 @@ terraform import select_aws_connection.production 2f1c8b4e-9a6d-4d1f-9d0e-7d3a5b
 ```
 
 **Note**: An import doesn't recover `credentials` yet, so put the role in your configuration before importing. The first `terraform plan` after the import will show `credentials` as a change; applying it re-sends the role, which makes SELECT revalidate the connection against S3.
+
+### Importing an Azure Connection
+
+**Command Format:**
+```bash
+terraform import select_azure_connection.<resource_name> <azure_connection_id>
+```
+
+**Example:**
+```bash
+terraform import select_azure_connection.production 5d0c9a2e-1b3f-4c6d-8e7f-9a0b1c2d3e4f
+```
+
+**Note**: The connection has no credentials to recover. SELECT signs in by federation, and everything the resource manages is read back from SELECT, so the first `terraform plan` after the import shows no changes when the configuration matches.
 
 ### Importing a Budget
 

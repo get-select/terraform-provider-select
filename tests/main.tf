@@ -365,9 +365,72 @@ variable "aws_sync_enabled" {
   default     = true
 }
 
+# Azure connection test variables.
+#
+# Creating an Azure connection makes SELECT sign in to the tenant by federation
+# and read a FOCUS cost export for real, so these tests need an app registration
+# whose federated credential trusts SELECT, with read access to a container that
+# holds an export. They are off by default. Set enable_azure_connection_tests
+# and the rest, then run `make test-azure`.
+variable "enable_azure_connection_tests" {
+  description = "Whether to manage a real Azure connection. Creating one requires an app registration SELECT can sign in as and a FOCUS cost export it can read."
+  type        = bool
+  default     = false
+}
+
+variable "azure_connection_name" {
+  description = "Display name for the Azure connection in SELECT"
+  type        = string
+  default     = "terraform-test-azure-connection"
+}
+
+# The rename test needs a second name, which a run block cannot build from
+# var.*, so the suffix is its own variable, as it is for AWS.
+variable "azure_connection_name_suffix" {
+  description = "Appended to the Azure connection name, so a run block can rename without restating it"
+  type        = string
+  default     = ""
+}
+
+variable "azure_tenant_id" {
+  description = "Directory (tenant) ID of the Microsoft Entra tenant the storage account belongs to"
+  type        = string
+  default     = "00000000-0000-0000-0000-000000000000"
+}
+
+variable "azure_client_id" {
+  description = "Application (client) ID of the app registration SELECT signs in as. Its federated credential uses the values select_azure_federation_setup returns"
+  type        = string
+  default     = "00000000-0000-0000-0000-000000000000"
+}
+
+variable "azure_storage_account" {
+  description = "Storage account the cost export writes to"
+  type        = string
+  default     = "terraformtestcost"
+}
+
+variable "azure_container" {
+  description = "Container the cost export writes to"
+  type        = string
+  default     = "cost-exports"
+}
+
+variable "azure_path_prefix" {
+  description = "Path within the container down to the export: its directory followed by its name"
+  type        = string
+  default     = "cost/select-focus-cost"
+}
+
+variable "azure_sync_enabled" {
+  description = "Whether SELECT syncs data for the test connection"
+  type        = bool
+  default     = true
+}
+
 # Budget test variables.
 #
-# Unlike the four connection suites, creating a budget makes no call to an
+# Unlike the five connection suites, creating a budget makes no call to an
 # external system — SELECT stores the definition directly — so this suite
 # needs nothing beyond the same API key and organization every other test
 # already uses. It still defaults to off so provider.tftest.hcl and `make
@@ -723,10 +786,32 @@ resource "select_aws_connection" "test" {
   sync_enabled = var.aws_sync_enabled
 }
 
+# Azure connection, and the federation setup its app's credential trusts.
+# count keeps both out of the way of every other test: with
+# enable_azure_connection_tests unset there is no API call, so
+# provider.tftest.hcl and `terraform validate` run without an Azure tenant.
+data "select_azure_federation_setup" "test" {
+  count = var.enable_azure_connection_tests ? 1 : 0
+}
+
+resource "select_azure_connection" "test" {
+  count = var.enable_azure_connection_tests ? 1 : 0
+
+  name = "${var.azure_connection_name}${var.azure_connection_name_suffix}"
+
+  tenant_id       = var.azure_tenant_id
+  client_id       = var.azure_client_id
+  storage_account = var.azure_storage_account
+  container       = var.azure_container
+  path_prefix     = var.azure_path_prefix
+
+  sync_enabled = var.azure_sync_enabled
+}
+
 # Budget. count keeps it out of the way of every other test: with
 # enable_budget_tests unset there is no resource and no API call, so
 # provider.tftest.hcl and `terraform validate` run without a budgets:write
-# scope on the API key. Unlike the four connection resources above, creating a
+# scope on the API key. Unlike the five connection resources above, creating a
 # budget makes no call to an external system — SELECT stores the definition
 # directly — so amount, period and the filter are literals rather than
 # variables: nothing about them depends on a fixture only CI or a local
@@ -948,6 +1033,10 @@ output "bigquery_connection_id" {
 
 output "aws_connection_id" {
   value = one(select_aws_connection.test[*].id)
+}
+
+output "azure_connection_id" {
+  value = one(select_azure_connection.test[*].id)
 }
 
 output "budget_id" {

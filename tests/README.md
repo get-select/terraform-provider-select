@@ -48,7 +48,8 @@ make test-snowflake    # one connection suite at a time
 make test-databricks
 make test-bigquery
 make test-aws
-make test-connections  # all four
+make test-azure
+make test-connections  # all five
 make test-budget       # no credentials of its own; joins CI's e2e matrix
 make test-team         # no credentials of its own; joins CI's e2e matrix
 make test-role         # no credentials of its own; joins CI's e2e matrix
@@ -108,6 +109,7 @@ variables for the one you want to run.
 | Databricks | `databricks_connection_name`, `databricks_account_id`, `databricks_workspace_url`, `databricks_warehouse_id`, `databricks_client_id`, `databricks_client_secret` |
 | BigQuery | `bigquery_connection_name`, `bigquery_gcp_project_id`, `bigquery_dataset_id`, `bigquery_billing_account_id`, `bigquery_service_account` |
 | AWS | `aws_connection_name`, `aws_account_id`, `aws_s3_bucket`, `aws_s3_prefix`, `aws_region`, `aws_role_arn` |
+| Azure | `azure_connection_name`, `azure_tenant_id`, `azure_client_id`, `azure_storage_account`, `azure_container`, `azure_path_prefix` |
 | Budget | `budget_name` — nothing else; creating a budget makes no call to an external system |
 | Team | `team_name`, and optionally `team_member_email` — the user the suite adds to its team. CI reads it from the `TF_E2E_TEAM_MEMBER_EMAIL` repository variable |
 | SSO group | `sso_group_name_prefix` — nothing else. No identity provider group has the test name, so the roles reach nobody |
@@ -116,13 +118,17 @@ variables for the one you want to run.
 
 One of these is not obvious: **`bigquery_service_account`** is not a credential
 this test holds. Access comes from the SELECT backend impersonating that service
-account, so the grant lives in the target GCP project's IAM, not here.
+account, so the grant lives in the target GCP project's IAM, not here. Azure is
+the same: **`azure_client_id`** names an app registration SELECT signs in as by
+federation. Its federated credential has to use the issuer, subject and audience
+that `select_azure_federation_setup` returns for the test organization, and the
+app needs Storage Blob Data Reader on the container.
 
 ## In CI
 
 `.github/workflows/e2e.yaml` runs the connection suites, budget, usage groups,
 teams, role grants, SSO groups and monitors as a matrix against the deployed API using a dedicated test
-organization — Databricks, BigQuery, AWS, Budget, Usage Group, Team, Role, SSO Group and Monitor. Credentials come from GitHub secrets mapped to the
+organization — Databricks, BigQuery, AWS, Azure, Budget, Usage Group, Team, Role, SSO Group and Monitor. Credentials come from GitHub secrets mapped to the
 `TF_VAR_` names above — the same mechanism the select repo's `test-e2e.yaml`
 uses, though every secret here is its own copy rather than shared with it.
 select's equivalents are named `E2E_CREATE_*` because it also runs e2e tests
@@ -185,6 +191,7 @@ Two things keep runs from tripping over each other:
 Verify your environment variables. Each suite needs an API key with the read
 and write scopes for the resource in question — `snowflake_accounts:*`,
 `databricks_connections:*`, `bigquery_connections:*`, `aws_accounts:*`,
+`connections:*` (for Azure),
 `budgets:*`, `teams:*`. The role suite also makes a usage group, so it needs
 the usage group scopes, and it needs `users:*` and `default_roles:*` (assumed
 names: the API spec does not name its scopes). The SSO group suite needs
